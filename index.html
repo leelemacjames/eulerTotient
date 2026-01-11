@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From GCD to Euler's Totient Function</title>
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #fafafa;
+            color: #333;
+            line-height: 1.7;
+        }
+        .article {
+            background: white;
+            padding: 50px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #34495e;
+            margin-top: 30px;
+        }
+        .subtitle {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+        .highlight-box {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 4px;
+        }
+        .highlight-box h4 {
+            margin-top: 0;
+            color: #2980b9;
+        }
+        .example-box {
+            background: #fff9e6;
+            border: 2px solid #f39c12;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 4px;
+        }
+        .example-box h4 {
+            margin-top: 0;
+            color: #d68910;
+        }
+        .formula {
+            text-align: center;
+            font-size: 1.3em;
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            padding: 20px;
+            margin: 20px 0;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .interactive {
+            background: #f0f0f0;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            border: 2px solid #95a5a6;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        input[type="number"] {
+            padding: 8px;
+            border: 2px solid #3498db;
+            border-radius: 4px;
+            width: 100px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .result {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .coprime {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .not-coprime {
+            color: #e74c3c;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="article">
+        <h1>From GCD to Euler's φ Function</h1>
+        <p class="subtitle">Building up to one of number theory's most important functions</p>
+
+        <p>You already know about the <strong>greatest common divisor (GCD)</strong> of two numbers—it's the largest number that divides both of them evenly. For example, gcd(12, 18) = 6, because 6 is the largest number that divides both 12 and 18.</p>
+
+        <p>Now here's an interesting question that emerges naturally from the GCD: given some number <em>n</em>, how many numbers between 1 and <em>n</em> have gcd(<em>k</em>, <em>n</em>) = 1? In other words, how many numbers less than or equal to <em>n</em> are <strong>coprime</strong> (share no common factors) with <em>n</em>?</p>
+
+        <p>This simple counting question leads us to one of the most important functions in all of number theory: <strong>Euler's totient function</strong>, written φ(<em>n</em>) (phi of <em>n</em>).</p>
+
+        <h2>What Does φ(n) Count?</h2>
+
+        <div class="highlight-box">
+            <h4>Definition</h4>
+            <p><strong>φ(n)</strong> counts how many positive integers less than or equal to <em>n</em> are coprime to <em>n</em>.</p>
+            <p>Mathematically: φ(n) = |{k : 1 ≤ k ≤ n and gcd(k, n) = 1}|</p>
+        </div>
+
+        <div class="example-box">
+            <h4>Example: φ(12) = ?</h4>
+            <p>Let's find which numbers from 1 to 12 are coprime to 12:</p>
+            <table>
+                <tr>
+                    <th>k</th>
+                    <th>gcd(k, 12)</th>
+                    <th>Coprime?</th>
+                </tr>
+                <tr><td>1</td><td>1</td><td class="coprime">✓ YES</td></tr>
+                <tr><td>2</td><td>2</td><td class="not-coprime">✗ NO</td></tr>
+                <tr><td>3</td><td>3</td><td class="not-coprime">✗ NO</td></tr>
+                <tr><td>4</td><td>4</td><td class="not-coprime">✗ NO</td></tr>
+                <tr><td>5</td><td>1</td><td class="coprime">✓ YES</td></tr>
+                <tr><td>6</td><td>6</td><td class="not-coprime">✗ NO</td></tr>
+                <tr><td>7</td><td>1</td><td class="coprime">✓ YES</td></tr>
+                <tr><td>8</td><td>4</td><td class="not-coprime">✗ NO</td></tr>
+                <tr><td>9</td><td>3</td><td class="not-coprime">✗ NO</td></tr>
+                <tr><td>10</td><td>2</td><td class="not-coprime">✗ NO</td></tr>
+                <tr><td>11</td><td>1</td><td class="coprime">✓ YES</td></tr>
+                <tr><td>12</td><td>12</td><td class="not-coprime">✗ NO</td></tr>
+            </table>
+            <p>The coprime numbers are: <strong>1, 5, 7, 11</strong></p>
+            <p>Therefore: <strong>φ(12) = 4</strong></p>
+        </div>
+
+        <h2>Special Cases: Prime Numbers</h2>
+
+        <p>Let's think about what happens when <em>n</em> is prime. Say n = 7. Which numbers from 1 to 7 share a factor with 7?</p>
+
+        <p>Well, since 7 is prime, its only divisors are 1 and 7. So every number from 1 to 6 is coprime to 7, and only 7 itself shares a factor with 7.</p>
+
+        <div class="highlight-box">
+            <h4>Key Insight: Primes</h4>
+            <p>If <em>p</em> is prime, then <strong>φ(p) = p - 1</strong></p>
+            <p>Every number less than <em>p</em> is coprime to it!</p>
+        </div>
+
+        <p>This makes sense: a prime number has no factors except 1 and itself, so everything else must be coprime to it.</p>
+
+        <h2>Prime Powers: A Pattern Emerges</h2>
+
+        <p>What about powers of primes? Let's look at φ(p²), φ(p³), etc.</p>
+
+        <div class="example-box">
+            <h4>Example: φ(9) where 9 = 3²</h4>
+            <p>Numbers from 1 to 9: <strong>1, 2, 3, 4, 5, 6, 7, 8, 9</strong></p>
+            <p>Which ones share a factor with 9?</p>
+            <p>Only the multiples of 3: <strong>3, 6, 9</strong> (there are 3 of them)</p>
+            <p>So φ(9) = 9 - 3 = <strong>6</strong></p>
+        </div>
+
+        <p>More generally, for p^k, the numbers that are <em>not</em> coprime to p^k are exactly the multiples of p. How many multiples of p are there from 1 to p^k? Exactly p^(k-1) of them.</p>
+
+        <div class="highlight-box">
+            <h4>Formula: Prime Powers</h4>
+            <div class="formula">
+                φ(p^k) = p^k - p^(k-1) = p^(k-1)(p - 1)
+            </div>
+            <p>This can be rewritten as: φ(p^k) = p^k(1 - 1/p)</p>
+        </div>
+
+        <h2>The Multiplicative Property</h2>
+
+        <p>Here's where it gets beautiful. The totient function has a special property: if gcd(m, n) = 1, then:</p>
+
+        <div class="formula">
+            φ(m × n) = φ(m) × φ(n)
+        </div>
+
+        <p>This is called being <strong>multiplicative</strong>. It means we can compute φ of any number by factoring it and applying the formula to each prime power separately!</p>
+
+        <div class="example-box">
+            <h4>Example: φ(72) where 72 = 8 × 9 = 2³ × 3²</h4>
+            <p>Since gcd(8, 9) = 1, we can use the multiplicative property:</p>
+            <p>φ(72) = φ(2³) × φ(3²)</p>
+            <p>φ(72) = [2³ - 2²] × [3² - 3¹]</p>
+            <p>φ(72) = [8 - 4] × [9 - 3]</p>
+            <p>φ(72) = 4 × 6 = <strong>24</strong></p>
+        </div>
+
+        <h2>The General Formula</h2>
+
+        <p>Combining everything we've learned, if we factor n as:</p>
+
+        <div class="formula">
+            n = p₁^(k₁) × p₂^(k₂) × ... × pᵣ^(kᵣ)
+        </div>
+
+        <p>Then:</p>
+
+        <div class="highlight-box">
+            <h4>Euler's Totient Formula</h4>
+            <div class="formula">
+                φ(n) = n × (1 - 1/p₁) × (1 - 1/p₂) × ... × (1 - 1/pᵣ)
+            </div>
+            <p>Alternatively: φ(n) = n × ∏(1 - 1/p) for each prime p dividing n</p>
+        </div>
+
+        <h2>Why Does This Matter?</h2>
+
+        <p>The totient function appears everywhere in number theory:</p>
+
+        <ul>
+            <li><strong>Euler's Theorem:</strong> If gcd(a, n) = 1, then a^φ(n) ≡ 1 (mod n)</li>
+            <li><strong>RSA Encryption:</strong> The security of internet commerce depends on φ!</li>
+            <li><strong>Cyclic Groups:</strong> φ(n) tells us the size of (ℤ/nℤ)*</li>
+            <li><strong>Primitive Roots:</strong> Elements of maximal order φ(n) in modular arithmetic</li>
+        </ul>
+
+        <h2>Interactive Explorer</h2>
+
+        <div class="interactive">
+            <h3>Calculate φ(n)</h3>
+            <div class="control-group">
+                <label><strong>Enter n:</strong></label>
+                <input type="number" id="inputN" value="12" min="1" max="10000">
+                <button onclick="calculate()">Calculate φ(n)</button>
+            </div>
+            <div class="result" id="result"></div>
+        </div>
+
+        <h2>From Simple Counting to Deep Structure</h2>
+
+        <p>What started as a simple counting question—"how many numbers are coprime to n?"—has led us to a function that encodes deep multiplicative structure. The totient function bridges elementary arithmetic and sophisticated algebraic systems.</p>
+
+        <p>And it all came from asking a natural question about the GCD. That's the beauty of mathematics: simple questions lead to profound structures.</p>
+
+        <div class="footer">
+            <p>&copy; LeeMcCullochJames</p>
+            <p><em>Exploring the path from elementary to advanced mathematics</em></p>
+        </div>
+    </div>
+
+    <script>
+        function gcd(a, b) {
+            while (b !== 0) {
+                let temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i * i <= n; i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+
+        function primeFactorization(n) {
+            const factors = {};
+            let d = 2;
+            while (d * d <= n) {
+                while (n % d === 0) {
+                    factors[d] = (factors[d] || 0) + 1;
+                    n /= d;
+                }
+                d++;
+            }
+            if (n > 1) {
+                factors[n] = (factors[n] || 0) + 1;
+            }
+            return factors;
+        }
+
+        function eulerPhi(n) {
+            let result = n;
+            let p = 2;
+            while (p * p <= n) {
+                if (n % p === 0) {
+                    while (n % p === 0) n /= p;
+                    result -= result / p;
+                }
+                p++;
+            }
+            if (n > 1) result -= result / n;
+            return result;
+        }
+
+        function calculate() {
+            const n = parseInt(document.getElementById('inputN').value);
+            
+            if (n < 1 || n > 10000) {
+                document.getElementById('result').innerHTML = '<p style="color: red;">Please enter a number between 1 and 10000</p>';
+                return;
+            }
+
+            const phi = eulerPhi(n);
+            const factors = primeFactorization(n);
+            
+            // Count coprime numbers
+            const coprimes = [];
+            for (let k = 1; k <= Math.min(n, 100); k++) {
+                if (gcd(k, n) === 1) {
+                    coprimes.push(k);
+                }
+            }
+
+            // Build factorization string
+            let factorStr = '';
+            const primes = Object.keys(factors).map(Number).sort((a, b) => a - b);
+            factorStr = primes.map(p => {
+                const exp = factors[p];
+                return exp === 1 ? `${p}` : `${p}^${exp}`;
+            }).join(' × ');
+
+            // Build formula
+            let formulaStr = `φ(${n}) = ${n}`;
+            primes.forEach(p => {
+                formulaStr += ` × (1 - 1/${p})`;
+            });
+            formulaStr += ` = ${phi}`;
+
+            let html = `
+                <h4>Result: φ(${n}) = ${phi}</h4>
+            `;
+
+            if (primes.length > 0) {
+                html += `<p><strong>Prime factorization:</strong> ${n} = ${factorStr}</p>`;
+            }
+
+            html += `<p><strong>Calculation:</strong> ${formulaStr}</p>`;
+
+            if (n <= 100) {
+                html += `<p><strong>Coprime numbers (1 to ${n}):</strong><br>${coprimes.join(', ')}</p>`;
+            } else {
+                html += `<p><strong>First coprime numbers:</strong><br>${coprimes.join(', ')}...</p>`;
+            }
+
+            html += `<p><strong>Interpretation:</strong> Out of the first ${n} positive integers, exactly ${phi} of them share no common factors with ${n}.</p>`;
+
+            document.getElementById('result').innerHTML = html;
+        }
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
+
